@@ -18,6 +18,8 @@ public:
     
 protected:
     virtual void paintEvent(QPaintEvent *event);
+    QString generateLabel();
+
     JoyControlStick *stick;
     bool isflashing;
 
@@ -26,12 +28,12 @@ signals:
 
 public slots:
     void refreshLabel();
-    void unflash();
     void disableFlashes();
     void enableFlashes();
 
 private slots:
     void flash();
+    void unflash();
 };
 
 #endif // JOYCONTROLSTICKPUSHBUTTON_H

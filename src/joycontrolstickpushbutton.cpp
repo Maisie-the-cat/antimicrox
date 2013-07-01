@@ -45,7 +45,14 @@ void JoyControlStickPushButton::unflash()
 
 void JoyControlStickPushButton::refreshLabel()
 {
-    setText(stick->getName().replace("&", "&&"));
+    setText(generateLabel());
+}
+
+QString JoyControlStickPushButton::generateLabel()
+{
+    QString temp;
+    temp = tr("Stick").append(" ").append(QString::number(stick->getRealJoyIndex()));
+    return temp;
 }
 
 void JoyControlStickPushButton::disableFlashes()
@@ -81,7 +88,7 @@ void JoyControlStickPushButton::paintEvent(QPaintEvent *event)
     //qDebug() << "FM WIDTH B4: " << fm.width(stick->getName()) << " " << text();
     QFont tempScaledFont = painter.font();
 
-    while ((this->width() < fm.width(stick->getName())) && tempScaledFont.pointSize() >= 6)
+    while ((this->width() < fm.width(generateLabel())) && tempScaledFont.pointSize() >= 6)
     {
         tempScaledFont.setPointSize(painter.font().pointSize()-2);
         painter.setFont(tempScaledFont);

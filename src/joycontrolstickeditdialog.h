@@ -14,7 +14,6 @@ class JoyControlStickEditDialog : public QDialog
     Q_OBJECT
     
 public:
-    //explicit JoyControlStickEditDialog(QWidget *parent = 0);
     explicit JoyControlStickEditDialog(JoyControlStick *stick, QWidget *parent = 0);
     ~JoyControlStickEditDialog();
     
@@ -26,15 +25,7 @@ private:
 
 private slots:
     void implementPresets(int index);
-    void openAdvancedUpDialog();
-    void openAdvancedDownDialog();
-    void openAdvancedLeftDialog();
-    void openAdvancedRightDialog();
-
-    void refreshUpButtonLabel();
-    void refreshDownButtonLabel();
-    void refreshLeftButtonLabel();
-    void refreshRightButtonLabel();
+    void implementModes(int index);
 
     void refreshStickStats(int x, int y);
     void syncSpeedSpinBoxes();
