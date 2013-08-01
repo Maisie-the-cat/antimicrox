@@ -1654,7 +1654,7 @@ interpret an axis hold or release.</source>
 <context>
     <name>JoyAxis</name>
     <message>
-        <location filename="../../../src/joyaxis.cpp" line="96"/>
+        <location filename="../../../src/joyaxis.cpp" line="97"/>
         <source>Axis</source>
         <translation type="unfinished"></translation>
     </message>
