@@ -9,7 +9,6 @@ class MouseControlStickSettingsDialog : public MouseSettingsDialog
     Q_OBJECT
 public:
     explicit MouseControlStickSettingsDialog(JoyControlStick *stick, QWidget *parent=0);
-    //explicit MouseControlStickSettingsDialog(QWidget *parent = 0);
     
 protected:
     void selectCurrentMouseModePreset();
@@ -28,6 +27,7 @@ public slots:
     void updateSpringWidth(int value);
     void updateSpringHeight(int value);
     void updateSensitivity(double value);
+    void updateAccelerationCurvePresetComboBox();
 };
 
 #endif // MOUSECONTROLSTICKSETTINGSDIALOG_H
