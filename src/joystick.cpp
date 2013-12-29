@@ -5,62 +5,27 @@
 
 #include "joystick.h"
 
-const int Joystick::NUMBER_JOYSETS = 8;
+const QString Joystick::xmlName = "joystick";
 
 Joystick::Joystick(SDL_Joystick *joyhandle, QObject *parent) :
-    QObject(parent)
+    InputDevice(parent)
 {
-    buttonDownCount = 0;
-
     this->joyhandle = joyhandle;
 #ifdef USE_SDL_2
     joyNumber = SDL_JoystickInstanceID(joyhandle);
 #else
-    joyNumber= SDL_JoystickIndex(joyhandle);
+    joyNumber = SDL_JoystickIndex(joyhandle);
 #endif
 
-    joystick_sets = QHash<int, SetJoystick*> ();
     for (int i=0; i < NUMBER_JOYSETS; i++)
     {
-        SetJoystick *setstick = new SetJoystick(joyhandle, i, this);
+        SetJoystick *setstick = new SetJoystick(this, i, this);
         joystick_sets.insert(i, setstick);
-        connect(setstick, SIGNAL(setChangeActivated(int)), this, SLOT(setActiveSetNumber(int)));
-        connect(setstick, SIGNAL(setChangeActivated(int)), this, SLOT(propogateSetChange(int)));
-        connect(setstick, SIGNAL(setAssignmentButtonChanged(int,int,int,int)), this, SLOT(changeSetButtonAssociation(int,int,int,int)));
-
-        connect(setstick, SIGNAL(setAssignmentAxisChanged(int,int,int,int,int)), this, SLOT(changeSetAxisButtonAssociation(int,int,int,int,int)));
-        connect(setstick, SIGNAL(setAssignmentDPadChanged(int,int,int,int,int)), this, SLOT(changeSetDPadButtonAssociation(int,int,int,int,int)));
-        connect(setstick, SIGNAL(setAssignmentStickChanged(int,int,int,int,int)), this, SLOT(changeSetStickButtonAssociation(int,int,int,int,int)));
-        connect(setstick, SIGNAL(setAssignmentAxisThrottleChanged(int,int)), this, SLOT(propogateSetAxisThrottleChange(int, int)));
-
-        connect(setstick, SIGNAL(setButtonClick(int,int)), this, SLOT(buttonDownEvent(int,int)));
-        connect(setstick, SIGNAL(setButtonRelease(int,int)), this, SLOT(buttonUpEvent(int,int)));
-
-        connect(setstick, SIGNAL(setAxisButtonClick(int,int,int)), this, SLOT(axisButtonDownEvent(int,int,int)));
-        connect(setstick, SIGNAL(setAxisButtonRelease(int,int,int)), this, SLOT(axisButtonUpEvent(int,int,int)));
-
-        connect(setstick, SIGNAL(setDPadButtonClick(int,int,int)), this, SLOT(dpadButtonDownEvent(int,int,int)));
-        connect(setstick, SIGNAL(setDPadButtonRelease(int,int,int)), this, SLOT(dpadButtonUpEvent(int,int,int)));
-
-        connect(setstick, SIGNAL(setStickButtonClick(int,int,int)), this, SLOT(stickButtonDownEvent(int,int,int)));
-        connect(setstick, SIGNAL(setStickButtonRelease(int,int,int)), this, SLOT(stickButtonUpEvent(int,int,int)));
-
-        connect(setstick, SIGNAL(setButtonNameChange(int)), this, SLOT(updateSetButtonNames(int)));
-        connect(setstick, SIGNAL(setAxisButtonNameChange(int,int)), this, SLOT(updateSetAxisButtonNames(int,int)));
-        connect(setstick, SIGNAL(setStickButtonNameChange(int,int)), this, SLOT(updateSetStickButtonNames(int,int)));
-        connect(setstick, SIGNAL(setDPadButtonNameChange(int,int)), this, SLOT(updateSetDPadButtonNames(int,int)));
-        connect(setstick, SIGNAL(setVDPadButtonNameChange(int,int)), this, SLOT(updateSetVDPadButtonNames(int,int)));
-
-        connect(setstick, SIGNAL(setAxisNameChange(int)), this, SLOT(updateSetAxisNames(int)));
-        connect(setstick, SIGNAL(setStickNameChange(int)), this, SLOT(updateSetStickNames(int)));
-        connect(setstick, SIGNAL(setDPadNameChange(int)), this, SLOT(updateSetDPadNames(int)));
-        connect(setstick, SIGNAL(setVDPadNameChange(int)), this, SLOT(updateSetVDPadNames(int)));
+        enableSetConnections(setstick);
     }
-
-    active_set = 0;
 }
 
-Joystick::~Joystick()
+/*Joystick::~Joystick()
 {
     QHashIterator<int, SetJoystick*> iter(joystick_sets);
     while (iter.hasNext())
@@ -90,13 +55,14 @@ int Joystick::getRealJoyNumber()
 {
     int joynumber = getJoyNumber();
     return joynumber + 1;
-}
+}*/
 
 QString Joystick::getName()
 {
     return QString(tr("Joystick")).append(" ").append(QString::number(getRealJoyNumber()));
 }
 
+/*
 void Joystick::reset()
 {
     for (int i=0; i < NUMBER_JOYSETS; i++)
@@ -1340,6 +1306,7 @@ void Joystick::updateSetVDPadNames(int vdpadIndex)
         setVDPadName(vdpadIndex, vdpad->getDpadName());
     }
 }
+*/
 
 QString Joystick::getSDLName()
 {
@@ -1355,11 +1322,13 @@ QString Joystick::getSDLName()
     return temp;
 }
 
+/*
 void Joystick::resetButtonDownCount()
 {
     buttonDownCount = 0;
     released(0);
 }
+*/
 
 QString Joystick::getGUIDString()
 {
@@ -1373,3 +1342,49 @@ QString Joystick::getGUIDString()
     // Not available on SDL 1.2. Return empty string in that case.
     return temp;
 }
+
+QString Joystick::getXmlName()
+{
+    return this->xmlName;
+}
+
+void Joystick::closeSDLDevice()
+{
+#ifdef USE_SDL_2
+    if (joyhandle && SDL_JoystickGetAttached(joyhandle))
+    {
+        SDL_JoystickClose(joyhandle);
+    }
+#else
+    if (joyhandle && SDL_JoystickOpened(joyNumber))
+    {
+        SDL_JoystickClose(joyhandle);
+    }
+#endif
+}
+
+int Joystick::getNumberRawButtons()
+{
+    int numbuttons = SDL_JoystickNumButtons(joyhandle);
+    return numbuttons;
+}
+
+int Joystick::getNumberRawAxes()
+{
+    int numaxes = SDL_JoystickNumAxes(joyhandle);
+    return numaxes;
+}
+
+int Joystick::getNumberRawHats()
+{
+    int numhats = SDL_JoystickNumHats(joyhandle);
+    return numhats;
+}
+
+#ifdef USE_SDL_2
+SDL_JoystickID Joystick::getSDLJoystickID()
+{
+    SDL_JoystickID temp = SDL_JoystickInstanceID(joyhandle);
+    return temp;
+}
+#endif
