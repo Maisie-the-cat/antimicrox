@@ -1,3 +1,5 @@
+#include <QHash>
+
 #include "stickpushbuttongroup.h"
 #include "buttoneditdialog.h"
 #include "joycontrolstickeditdialog.h"
