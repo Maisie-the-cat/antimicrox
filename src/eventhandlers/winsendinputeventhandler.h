@@ -5,6 +5,9 @@
 
 #include "baseeventhandler.h"
 
+#include <joybuttonslot.h>
+
+
 class WinSendInputEventHandler : public BaseEventHandler
 {
     Q_OBJECT
