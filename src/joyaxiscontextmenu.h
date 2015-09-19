@@ -21,6 +21,7 @@
 #include <QMenu>
 
 #include "joyaxis.h"
+#include "uihelpers/joyaxiscontextmenuhelper.h"
 
 class JoyAxisContextMenu : public QMenu
 {
@@ -36,6 +37,7 @@ protected:
     int getTriggerPresetIndex();
 
     JoyAxis *axis;
+    JoyAxisContextMenuHelper helper;
 
 signals:
 
