@@ -22,6 +22,8 @@
 
 #include "joydpad.h"
 
+#include "uihelpers/dpadcontextmenuhelper.h"
+
 class DPadContextMenu : public QMenu
 {
     Q_OBJECT
@@ -33,6 +35,7 @@ protected:
     int getPresetIndex();
 
     JoyDPad *dpad;
+    DPadContextMenuHelper helper;
 
 signals:
 
