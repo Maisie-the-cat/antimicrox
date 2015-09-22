@@ -21,6 +21,7 @@
 #include <QDialog>
 
 #include "joydpad.h"
+#include "uihelpers/dpadeditdialoghelper.h"
 
 namespace Ui {
 class DPadEditDialog;
@@ -38,6 +39,7 @@ protected:
     void selectCurrentPreset();
 
     JoyDPad *dpad;
+    DPadEditDialogHelper helper;
 
 private:
     Ui::DPadEditDialog *ui;
@@ -49,7 +51,6 @@ private slots:
     void enableMouseSettingButton();
     void updateWindowTitleDPadName();
     void updateDPadDelaySpinBox(int value);
-    void updateJoyDPadDelay(int value);
     void updateDPadDelaySlider(double value);
 };
 
