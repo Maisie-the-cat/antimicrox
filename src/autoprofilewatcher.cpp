@@ -104,6 +104,7 @@ void AutoProfileWatcher::runAppCheck()
 #ifdef Q_OS_WIN
     nowWindowName = WinExtras::getCurrentWindowText();
 #elif defined(Q_OS_UNIX)
+
     long currentWindow = X11Extras::getInstance()->getWindowInFocus();
     if (currentWindow > 0)
     {
@@ -123,7 +124,12 @@ void AutoProfileWatcher::runAppCheck()
     }
 #endif
 
+    qDebug() << "WINDOW CLASS: " << nowWindowClass;
+    qDebug() << "WINDOW NAME: " << nowWindowName;
+
     bool checkForTitleChange = getWindowNameProfileAssignments().size() > 0;
+
+    qDebug() << "checkForTitleChange: " << checkForTitleChange;
 
 #ifdef Q_OS_WIN
     if (!focusedWidget && ((!appLocation.isEmpty() && (appLocation != currentApplication)) ||
@@ -170,12 +176,77 @@ void AutoProfileWatcher::runAppCheck()
             fullSet.unite(tempSet);
         }
 
-        if (!nowWindowName.isEmpty() && getWindowNameProfileAssignments().contains(nowWindowName))
+
+        int it = 0;
+        // part window title
+        if (!nowWindowName.isEmpty())
+        {
+            QHashIterator< QString, QList< AutoProfileInfo *> > iter(getWindowNameProfileAssignments());
+            while (iter.hasNext())
+            {
+                iter.next();
+
+                bool hasOnePartName = false;
+
+                QListIterator< AutoProfileInfo* > iterList(iter.value());
+                while (iterList.hasNext()) {
+
+                    AutoProfileInfo* autoInfo = iterList.next();
+
+                    if (autoInfo->isPartialState()) {
+                        hasOnePartName = true;
+                        break;
+                    }
+                }
+
+                if (hasOnePartName) {
+
+                    qDebug() << "IT HAS A PARTIAL TITLE NAME";
+
+                    if (nowWindowName.contains(iter.key())) {
+
+                        qDebug() << "WINDOW: \"" << nowWindowName << "\" includes \"" << iter.key() << "\"";
+
+                        QSet< AutoProfileInfo* > tempSet;
+                        QList< AutoProfileInfo *> list = getWindowNameProfileAssignments().values().at(it);
+                        tempSet = list.toSet();
+                        fullSet = fullSet.unite(tempSet);
+
+                    } else {
+
+                        qDebug() << "WINDOW: \"" << nowWindowName << "\" doesn't include \"" << iter.key() << "\"";
+                    }
+
+                } else {
+
+                    qDebug() << "IT HAS A FULL TITLE NAME";
+
+                    if (iter.key() == nowWindowName) {
+
+                        qDebug() << "WINDOW: \"" << nowWindowName << "\" is equal to hash key: \"" << iter.key() << "\"";
+
+                        QSet<AutoProfileInfo*> tempSet;
+                        tempSet = getWindowNameProfileAssignments().value(nowWindowName).toSet();
+                        fullSet = fullSet.unite(tempSet);
+
+                    } else {
+
+                        qDebug() << "WINDOW: \"" << nowWindowName << "\" is not equal to hash key: \"" << iter.key() << "\"";
+                    }
+                }
+            }
+
+            it++;
+        }
+
+
+        // complete window title
+      /*  if (!nowWindowName.isEmpty() && getWindowNameProfileAssignments().contains(nowWindowName))
         {
             QSet<AutoProfileInfo*> tempSet;
             tempSet = getWindowNameProfileAssignments().value(nowWindowName).toSet();
             fullSet = fullSet.unite(tempSet);
-        }
+        } */
 
         QHash<QString, int> highestMatchCount;
         QHash<QString, AutoProfileInfo*> highestMatches;
@@ -275,12 +346,15 @@ void AutoProfileWatcher::syncProfileAssignment()
 
     QString allProfile = settings->value(QString("DefaultAutoProfileAll/Profile"), "").toString();
     QString allActive = settings->value(QString("DefaultAutoProfileAll/Active"), "0").toString();
+    QString partialTitle = settings->value(QString("DefaultAutoProfileAll/PartialTitle"), "").toString();
+
+    bool partialTitleBool = partialTitle == "1" ? true : false;
 
     // Handle overall Default profile assignment
     bool defaultActive = allActive == "1" ? true : false;
     if (defaultActive)
     {
-        allDefaultInfo = new AutoProfileInfo("all", allProfile, defaultActive, this);
+        allDefaultInfo = new AutoProfileInfo("all", allProfile, defaultActive, partialTitleBool, this);
         allDefaultInfo->setDefaultState(true);
     }
 
@@ -293,13 +367,16 @@ void AutoProfileWatcher::syncProfileAssignment()
 
         QString profile = settings->value(QString("DefaultAutoProfile-%1/Profile").arg(guid), "").toString();
         QString active = settings->value(QString("DefaultAutoProfile-%1/Active").arg(guid), "").toString();
+        QString partialTitle = settings->value(QString("DefaultAutoProfile-%1/PartialTitle").arg(guid), "0").toString();
+        bool partialTitleBool = partialTitle == "1" ? true : false;
+
 
         if (!guid.isEmpty() && !profile.isEmpty())
         {
             bool profileActive = active == "1" ? true : false;
             if (profileActive && guid != "all")
             {
-                AutoProfileInfo *info = new AutoProfileInfo(guid, profile, profileActive, this);
+                AutoProfileInfo *info = new AutoProfileInfo(guid, profile, profileActive, partialTitleBool, this);
                 info->setDefaultState(true);
                 defaultProfileAssignments.insert(guid, info);
             }
@@ -317,6 +394,8 @@ void AutoProfileWatcher::syncProfileAssignment()
         profile = settings->value(QString("AutoProfile%1Profile").arg(i), "").toString();
         active = settings->value(QString("AutoProfile%1Active").arg(i), 0).toString();
         windowName = settings->value(QString("AutoProfile%1WindowName").arg(i), "").toString();
+        partialTitle = settings->value(QString("AutoProfile%1PartialTitle").arg(i), 0).toString();
+        bool partialTitleBool = partialTitle == "1" ? true : false;
 #ifdef Q_OS_UNIX
         windowClass = settings->value(QString("AutoProfile%1WindowClass").arg(i), "").toString();
 #else
@@ -331,7 +410,7 @@ void AutoProfileWatcher::syncProfileAssignment()
             bool profileActive = active == "1" ? true : false;
             if (profileActive)
             {
-                AutoProfileInfo *info = new AutoProfileInfo(guid, profile, profileActive, this);
+                AutoProfileInfo *info = new AutoProfileInfo(guid, profile, profileActive, partialTitleBool, this);
 
                 if (!windowClass.isEmpty())
                 {
@@ -346,6 +425,8 @@ void AutoProfileWatcher::syncProfileAssignment()
                     windowClassProfileAssignments.insert(windowClass, templist);
                 }
 
+                // look here!
+                // partly watching is needed for window title
                 if (!windowName.isEmpty())
                 {
                     info->setWindowName(windowName);
