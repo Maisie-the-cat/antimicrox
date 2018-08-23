@@ -166,11 +166,61 @@ void XTestEventHandler::sendTextEntryEvent(QString maintext)
 
                 if (temp.modifiers != Qt::NoModifier)
                 {
-                    appendModifierCode(temp.modifiers.testFlag(Qt::ShiftModifier), tempList, display, XK_Shift_L);
-                    appendModifierCode(temp.modifiers.testFlag(Qt::ControlModifier), tempList, display, XK_Control_L);
-                    appendModifierCode(temp.modifiers.testFlag(Qt::AltModifier), tempList, display, XK_Alt_L);
-                    appendModifierCode(temp.modifiers.testFlag(Qt::MetaModifier), tempList, display, XK_Meta_L);
-                }
+                    if (temp.modifiers.testFlag(Qt::ShiftModifier))
+                                        {
+                                            int shiftcode = 0;
+
+                                            if (shiftcode == 0)
+                                            {
+                                                shiftcode = XKeysymToKeycode(display, XK_Shift_L);
+                                            }
+
+                                            int modifiercode = shiftcode;
+                                            XTestFakeKeyEvent(display, static_cast<unsigned int>(modifiercode), 1, 0);
+                                            tempList.append(modifiercode);
+                                        }
+
+                                        if (temp.modifiers.testFlag(Qt::ControlModifier))
+                                        {
+                                            int controlcode = 0;
+
+                                            if (controlcode == 0)
+                                            {
+                                                controlcode = XKeysymToKeycode(display, XK_Control_L);
+                                            }
+
+                                            int modifiercode = controlcode;
+                                            XTestFakeKeyEvent(display, static_cast<unsigned int>(modifiercode), 1, 0);
+                                            tempList.append(modifiercode);
+                                        }
+
+                                        if (temp.modifiers.testFlag(Qt::AltModifier))
+                                        {
+                                            int altcode = 0;
+
+                                            if (altcode == 0)
+                                            {
+                                                altcode = XKeysymToKeycode(display, XK_Alt_L);
+                                            }
+
+                                            int modifiercode = altcode;
+                                            XTestFakeKeyEvent(display, static_cast<unsigned int>(modifiercode), 1, 0);
+                                            tempList.append(modifiercode);
+                                        }
+
+                                        if (temp.modifiers.testFlag(Qt::MetaModifier))
+                                        {
+                                            int metacode = 0;
+
+                                            if (metacode == 0)
+                                            {
+                                                metacode = XKeysymToKeycode(display, XK_Meta_L);
+                                            }
+
+                                            int modifiercode = metacode;
+                                            XTestFakeKeyEvent(display, static_cast<unsigned int>(modifiercode), 1, 0);
+                                            tempList.append(modifiercode);
+                                        }                }
 
                 XTestFakeKeyEvent(display, static_cast<unsigned int>(tempcode), 1, 0);
                 tempList.append(tempcode);
@@ -192,24 +242,6 @@ void XTestEventHandler::sendTextEntryEvent(QString maintext)
                 }
             }
         }
-    }
-}
-
-
-void XTestEventHandler::appendModifierCode(bool tested, QList<int>& tempList, Display* display, KeySym key)
-{
-    if (tested)
-    {
-        int code = 0;
-
-        if (code == 0)
-        {
-            code = XKeysymToKeycode(display, key);
-        }
-
-        int modifiercode = code;
-        XTestFakeKeyEvent(display, static_cast<unsigned int>(modifiercode), 1, 0);
-        tempList.append(modifiercode);
     }
 }
 
