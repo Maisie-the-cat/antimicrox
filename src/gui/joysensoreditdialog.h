@@ -16,6 +16,8 @@
  */
 #pragma once
 
+#include "joysensorpreset.h"
+
 #include <QDialog>
 
 class JoySensor;
@@ -41,6 +43,7 @@ class JoySensorEditDialog : public QDialog
     bool m_keypad_unlocked;
 
     JoySensor *m_sensor;
+    JoySensorPreset m_preset;
 
   private slots:
     void implementPresets(int index);
