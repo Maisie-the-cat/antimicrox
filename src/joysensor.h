@@ -35,9 +35,12 @@ class JoySensor : public QObject
 
   public:
     explicit JoySensor(QObject *parent);
-    ~JoySensor();
+    virtual ~JoySensor();
 
     void queuePendingEvent(float *values, bool ignoresets = false);
 
     bool inDeadZone(float *values) const;
+
+    static double radToDeg(double value);
+    static double degToRad(double value);
 };
